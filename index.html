@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>#161 School Management System - Advanced</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <svg width="50" height="50" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 20L24 8l18 12v4H6z" fill="#f4a259"/><rect x="10" y="24" width="28" height="16" fill="#fff7e8"/><rect x="20" y="30" width="8" height="10" fill="#1d4a38"/><rect x="13" y="28" width="5" height="5" fill="#1d4a38"/><rect x="30" y="28" width="5" height="5" fill="#1d4a38"/></svg>
+  <div class="head-text">
+    <span class="kicker">#161 - Advanced</span>
+    <h1>School Management System</h1>
+    <p>Sunrise Public School (demo) - students, teachers, classes, attendance, fees, timetable and results. Demo / sample data only, stored in this browser.</p>
+  </div>
+  <button id="resetBtn" class="ghost">Reset demo data</button>
+</header>
+
+<nav class="tabs" id="mainNav">
+  <button data-view="dashboard" class="active">Dashboard</button>
+  <button data-view="students">Students</button>
+  <button data-view="teachers">Teachers</button>
+  <button data-view="classes">Classes &amp; Timetable</button>
+  <button data-view="attendance">Attendance</button>
+  <button data-view="fees">Fees</button>
+  <button data-view="results">Results</button>
+</nav>
+
+<main class="main">
+  <div id="msg" class="msg" role="status" aria-live="polite"></div>
+
+  <section id="view-dashboard" class="view active">
+    <h2>Dashboard</h2>
+    <div id="stats" class="stats"></div>
+    <div class="grid2">
+      <div class="card"><h3>Students per class</h3><div id="dashClasses"></div></div>
+      <div class="card"><h3>Fee collection by status</h3><div id="dashFees"></div></div>
+    </div>
+    <div class="card"><h3>Class toppers (by average marks)</h3><div id="dashToppers"></div></div>
+  </section>
+
+  <section id="view-students" class="view">
+    <h2>Students</h2>
+    <form id="studentForm" class="card form">
+      <h3 id="sfTitle">Add student</h3>
+      <input type="hidden" id="sfId">
+      <label>Full name <input id="sfName" required maxlength="60"></label>
+      <label>Roll number <input id="sfRoll" type="number" min="1" max="999" required></label>
+      <label>Class <select id="sfClass"></select></label>
+      <label>Gender <select id="sfGender"><option>Female</option><option>Male</option><option>Other</option></select></label>
+      <label>Guardian name <input id="sfGuardian" maxlength="60"></label>
+      <label>Guardian phone (10 digits) <input id="sfPhone" maxlength="10" inputmode="numeric"></label>
+      <div class="row"><button type="submit" class="primary" id="sfSubmit">Save student</button><button type="button" id="sfCancel" class="ghost2">Clear</button></div>
+      <p class="err" id="sfErr"></p>
+      <p class="hint">Roll numbers must be unique inside a class, and a class cannot exceed its capacity.</p>
+    </form>
+    <div class="toolbar">
+      <input id="studentSearch" type="search" placeholder="Search name, guardian, phone">
+      <select id="studentClassFilter"><option value="">All classes</option></select>
+      <select id="studentSort"><option value="name">Sort: Name</option><option value="roll">Sort: Roll number</option><option value="class">Sort: Class</option></select>
+    </div>
+    <div class="card"><div id="studentList"></div></div>
+  </section>
+
+  <section id="view-teachers" class="view">
+    <h2>Teachers</h2>
+    <form id="teacherForm" class="card form">
+      <h3 id="tfTitle">Add teacher</h3>
+      <input type="hidden" id="tfId">
+      <label>Full name <input id="tfName" required maxlength="60"></label>
+      <label>Subject <input id="tfSubject" required maxlength="50" placeholder="e.g. Mathematics"></label>
+      <label>Phone (10 digits) <input id="tfPhone" maxlength="10" inputmode="numeric"></label>
+      <label>Qualification <input id="tfQual" maxlength="60" placeholder="e.g. M.Sc, B.Ed"></label>
+      <div class="row"><button type="submit" class="primary" id="tfSubmit">Save teacher</button><button type="button" id="tfCancel" class="ghost2">Clear</button></div>
+      <p class="err" id="tfErr"></p>
+    </form>
+    <div class="toolbar"><input id="teacherSearch" type="search" placeholder="Search name or subject"></div>
+    <div id="teacherGrid" class="grid-cards"></div>
+  </section>
+
+  <section id="view-classes" class="view">
+    <h2>Classes &amp; Sections</h2>
+    <form id="classForm" class="card form">
+      <h3>Add class / section</h3>
+      <label>Class name <input id="cfName" required maxlength="30" placeholder="e.g. Class 9"></label>
+      <label>Section <input id="cfSection" required maxlength="3" placeholder="A"></label>
+      <label>Room <input id="cfRoom" maxlength="20" placeholder="e.g. Room 12"></label>
+      <label>Capacity <input id="cfCapacity" type="number" min="1" max="200" value="40"></label>
+      <label>Class teacher <select id="cfTeacher"></select></label>
+      <div class="row"><button type="submit" class="primary">Add class</button></div>
+      <p class="err" id="cfErr"></p>
+    </form>
+    <div id="classGrid" class="grid-cards"></div>
+
+    <h2 style="margin-top:26px">Timetable</h2>
+    <form id="ttForm" class="card form">
+      <h3>Add timetable entry</h3>
+      <label>Class <select id="ttClass"></select></label>
+      <label>Day <select id="ttDay"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option></select></label>
+      <label>Period <input id="ttPeriod" type="number" min="1" max="10" value="1"></label>
+      <label>Time <input id="ttTime" type="time" value="09:00"></label>
+      <label>Subject <input id="ttSubject" required maxlength="50"></label>
+      <label>Teacher <select id="ttTeacher"></select></label>
+      <div class="row"><button type="submit" class="primary">Add entry</button></div>
+      <p class="err" id="ttErr"></p>
+      <p class="hint">Conflict check: one class cannot have two subjects in the same period, and one teacher cannot teach two classes in the same period.</p>
+    </form>
+    <div class="toolbar"><label class="inline-label">Show timetable for <select id="ttShowClass"></select></label></div>
+    <div class="card"><div id="ttGrid"></div></div>
+  </section>
+
+  <section id="view-attendance" class="view">
+    <h2>Attendance</h2>
+    <div class="card">
+      <div class="toolbar" style="margin:0">
+        <label class="inline-label">Class <select id="attClass"></select></label>
+        <label class="inline-label">Date <input id="attDate" type="date"></label>
+        <button id="attLoadBtn" class="primary">Load roster</button>
+        <button id="attAllPresentBtn" class="ghost2">Mark all present</button>
+        <button id="attSaveBtn" class="primary">Save attendance</button>
+      </div>
+      <p class="err" id="attErr"></p>
+      <div id="attSummary"></div>
+      <div id="attRoster"></div>
+    </div>
+    <div class="card"><h3>Attendance percentage by student (all saved days)</h3><div id="attPercent"></div></div>
+  </section>
+
+  <section id="view-fees" class="view">
+    <h2>Fees (INR)</h2>
+    <div id="feeStats" class="stats"></div>
+    <form id="feeForm" class="card form">
+      <h3>Create fee record</h3>
+      <label>Student <select id="ffStudent"></select></label>
+      <label>Term <select id="ffTerm"><option>Term 1</option><option>Term 2</option><option>Term 3</option><option>Annual</option></select></label>
+      <label>Amount (INR) <input id="ffAmount" type="number" min="1" step="1" required></label>
+      <label>Paid now (INR) <input id="ffPaid" type="number" min="0" step="1" value="0"></label>
+      <div class="row"><button type="submit" class="primary">Create fee + receipt</button></div>
+      <p class="err" id="ffErr"></p>
+    </form>
+    <div class="toolbar">
+      <input id="feeSearch" type="search" placeholder="Search student, term or receipt no.">
+      <select id="feeStatusFilter"><option value="">All statuses</option><option>Paid</option><option>Partial</option><option>Unpaid</option></select>
+    </div>
+    <div id="receiptBox"></div>
+    <div class="card"><div id="feeList"></div></div>
+  </section>
+
+  <section id="view-results" class="view">
+    <h2>Results &amp; Grades</h2>
+    <form id="resultForm" class="card form">
+      <h3>Add result</h3>
+      <label>Student <select id="rfStudent"></select></label>
+      <label>Exam <select id="rfExam"><option>Unit Test 1</option><option>Mid-Term</option><option>Unit Test 2</option><option>Final Exam</option></select></label>
+      <label>Subject <input id="rfSubject" required maxlength="50" placeholder="e.g. Mathematics"></label>
+      <label>Marks obtained <input id="rfMarks" type="number" min="0" step="1" required></label>
+      <label>Maximum marks <input id="rfMax" type="number" min="1" step="1" value="100"></label>
+      <div class="row"><button type="submit" class="primary">Save result</button></div>
+      <p class="err" id="rfErr"></p>
+      <p class="hint">Grades: 90%+ A+, 80%+ A, 70%+ B, 60%+ C, 50%+ D, 40%+ E, below 40% F. Duplicate student + exam + subject entries are rejected.</p>
+    </form>
+    <div class="toolbar">
+      <input id="resultSearch" type="search" placeholder="Search student or subject">
+      <select id="resultExamFilter"><option value="">All exams</option><option>Unit Test 1</option><option>Mid-Term</option><option>Unit Test 2</option><option>Final Exam</option></select>
+    </div>
+    <div class="card"><h3>Report card summary by student</h3><div id="reportSummary"></div></div>
+    <div class="card"><div id="resultList"></div></div>
+  </section>
+
+  <footer class="footer">Built by MITHAIGHAR TOUFIQ &middot; Project #161 School Management System (Advanced) &middot; Offline demo, sample data only</footer>
+</main>
+<script src="script.js"></script>
+</body>
+</html>
